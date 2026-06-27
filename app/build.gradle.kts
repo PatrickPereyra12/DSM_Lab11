@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlinCompose)
     alias(libs.plugins.ksp)
+    kotlin("plugin.serialization") version "2.2.10"
 }
 ksp {
     arg("room.generateKotlin", "true")    // Room emite código Kotlin puro
@@ -86,4 +87,10 @@ dependencies {
 
     // ── WorkManager (Tareas en Segundo Plano / Notificaciones Programadas)
     implementation(libs.androidx.work.runtime.ktx)
+
+    // ── Network ──
+    implementation(libs.retrofit.core)
+    implementation(libs.retrofit.kotlin.serialization)
+    implementation(libs.okhttp.logging)
+    implementation(libs.kotlinx.serialization.json)
 }

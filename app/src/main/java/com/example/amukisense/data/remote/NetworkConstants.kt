@@ -1,9 +1,9 @@
 package com.example.amukisense.data.remote
 
 object NetworkConstants {
-    // Aquí pon la URL exacta que te dio Render (asegúrate de que termine en /)
-    const val BASE_URL     = "https://amukisense-backend.onrender.com/"
-
-    // Aquí pon el nombre exacto de la carpeta que creaste en Visual Studio Code
+    const val BASE_URL = "https://amukisense-backend.onrender.com/"
     const val PROJECT_SLUG = "c21200014"
+    // Tu llave maestra web (No confundir con la de Android)
+    const val GOOGLE_WEB_CLIENT_ID = "861466578388-gfhdg4oc0crhc7dq6e2ddujt6f8t8q41.apps.googleusercontent.com"
+
 }

@@ -120,7 +120,6 @@ private fun MainScaffold(sessionVm: SessionViewModel) {
             composable("gps")     { GpsScreen() }
             composable("media")   { MediaScreen() }
             composable("audio")   { AudioScreen() }
-            composable("profile") { ProfileScreen(onLogout = sessionVm::logout, username = username) }
-        }
+            composable("profile") { ProfileScreen(onLogout = sessionVm::logout, username = username) }        }
     }
 }

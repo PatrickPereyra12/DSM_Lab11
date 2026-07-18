@@ -164,7 +164,7 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // ── NUEVO: botón de Google Sign-In ──
-        OutlinedButton(
+        Button(
             onClick = { handleGoogleLogin() },
             enabled = !verificando,
             modifier = Modifier
@@ -177,7 +177,7 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedButton(
+        Button(
             onClick = onRegisterNavigate,
             enabled = !verificando,
             modifier = Modifier

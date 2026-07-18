@@ -3,6 +3,11 @@ package com.example.amukisense.data.remote
 import com.example.amukisense.data.remote.model.*
 import retrofit2.Response
 import retrofit2.http.*
+import com.example.amukisense.data.remote.model.DeviceTokenRequest
+import retrofit2.http.Body
+import retrofit2.http.Header
+import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface ApiService {
 
@@ -51,4 +56,11 @@ interface ApiService {
         @Query("limit") limit: Int = 50,
         @Query("offset") offset: Int = 0
     ): Response<List<GeoEventResponse>>
+
+    @POST("{projectSlug}/device-tokens/")
+    suspend fun updateFcmToken(
+        @Path("projectSlug") projectSlug: String,
+        @Header("Authorization") token: String?,
+        @Body request: DeviceTokenRequest
+    ): Response<Unit>
 }

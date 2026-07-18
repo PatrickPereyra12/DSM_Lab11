@@ -11,10 +11,19 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.google.firebase.messaging.FirebaseMessaging
+import com.example.amukisense.data.remote.model.DeviceTokenRequest
+import kotlinx.coroutines.tasks.await
 
 class SessionViewModel(
     private val sessionManager: SessionManager
 ) : ViewModel() {
+
+    val notificationsEnabled = sessionManager.notificationsEnabled.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = true
+    )
 
     val isLoggedIn = sessionManager.isLoggedIn.stateIn(
         scope        = viewModelScope,
@@ -28,7 +37,7 @@ class SessionViewModel(
         initialValue = null
     )
 
-    val userId = sessionManager.userId.stateIn(                               // ⬅️ NUEVO
+    val userId = sessionManager.userId.stateIn(
         scope        = viewModelScope,
         started      = SharingStarted.Eagerly,
         initialValue = null
@@ -66,6 +75,7 @@ class SessionViewModel(
                     // ──────────────────────────────────────────────────────────────────
 
                     sessionManager.login(email, body.accessToken, body.refreshToken, finalUserId)
+                    fetchAndSyncToken()
                     onResult(true)
                 } else {
                     onResult(false)
@@ -115,6 +125,7 @@ class SessionViewModel(
                     // ────────────────────────────────────────────────────────
 
                     sessionManager.login("Google User", body.accessToken, body.refreshToken, finalUserId)
+                    fetchAndSyncToken()
                     onResult(true)
                 } else {
                     onResult(false)
@@ -157,6 +168,54 @@ class SessionViewModel(
 
     fun logout() {
         viewModelScope.launch { sessionManager.logout() }
+    }
+
+    private fun fetchAndSyncToken() {
+        viewModelScope.launch {
+            try {
+                // Convierte la Task de Firebase a una corrutina asíncrona usando .await()
+                val token = FirebaseMessaging.getInstance().token.await()
+                syncFcmToken(token)
+            } catch (e: Exception) {
+                // Manejo silencioso: si Firebase falla, no bloquea el flujo principal
+            }
+        }
+    }
+
+    fun syncFcmToken(fcmToken: String) {
+        viewModelScope.launch {
+            try {
+                val token = sessionManager.accessToken.firstOrNull()
+                val uId = sessionManager.userId.firstOrNull()
+                val uName = sessionManager.currentUsername.firstOrNull()
+
+                if (token != null) {
+                    com.example.amukisense.data.remote.RetrofitClient.apiService.updateFcmToken(
+                        projectSlug = com.example.amukisense.data.remote.NetworkConstants.PROJECT_SLUG,
+                        token = "Bearer $token",
+                        request = DeviceTokenRequest(
+                            userId = uId,
+                            userName = uName,
+                            fcmToken = fcmToken,
+                            deviceId = sessionManager.getDeviceId()
+                        )
+                    )
+                }
+            } catch (e: Exception) {
+                // Error de red
+            }
+        }
+    }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            sessionManager.setNotificationsEnabled(enabled)
+            if (enabled) {
+                FirebaseMessaging.getInstance().subscribeToTopic("all_users")
+            } else {
+                FirebaseMessaging.getInstance().unsubscribeFromTopic("all_users")
+            }
+        }
     }
 
     class Factory(private val sessionManager: SessionManager) : ViewModelProvider.Factory {
